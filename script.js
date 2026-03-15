@@ -132,13 +132,13 @@ raagSelect.addEventListener('change', () => {
 currentRaagNotes = [...RAAG_DATABASE[Object.keys(RAAG_DATABASE)[0]]];
 renderEditor();
 
-function createAvartan() {
+function createAvartan(parentContainer) {
     const beats = parseInt(document.getElementById('taalSelect').value);
     const container = document.createElement('div');
     container.className = 'avartan-container';
-    
+
     const gridStyle = `grid-template-columns: repeat(${beats}, 1fr)`;
-    
+
     container.innerHTML = `
         <div class="side-controls">
             <button onclick="moveRow(this,-1)">↑</button>
@@ -157,17 +157,44 @@ function createAvartan() {
         cell.addEventListener('keydown', handleKey);
         grid.appendChild(cell);
     }
-    document.getElementById('notationSheet').appendChild(container);
+
+    const isElement = parentContainer instanceof HTMLElement;
+    const target = isElement ? parentContainer : document.getElementById('notationSheet');
+    target.appendChild(container);
     updatePageBreaks();
+    return container;
 }
 
 function updatePageBreaks() {
     const rows = document.querySelectorAll('.avartan-container');
     rows.forEach((row, index) => {
         row.classList.remove('page-break-row');
-        if ((index + 1) % 5 === 0 && index !== rows.length - 1) {
+        if ((index + 1) % 4 === 0 && index !== rows.length - 1) {
             row.classList.add('page-break-row');
         }
+    });
+}
+
+function createSection() {
+    const sectionWrapper = document.createElement('div');
+    sectionWrapper.className = 'section-wrapper';
+    sectionWrapper.innerHTML = `
+        <div class="section-separator">
+            <input type="text" class="section-heading" placeholder="Section Heading" />
+            <button class="section-remove" title="Remove Section">✕</button>
+            <hr />
+        </div>
+    `;
+
+    const notationSheet = document.getElementById('notationSheet');
+    notationSheet.appendChild(sectionWrapper);
+
+    const avartanElem = createAvartan(sectionWrapper);
+
+    sectionWrapper.querySelector('.section-remove').addEventListener('click', () => {
+        sectionWrapper.remove();
+        avartanElem.remove();
+        updatePageBreaks();
     });
 }
 
@@ -254,7 +281,8 @@ function moveRow(b,d){
     else if(d===1&&r.nextElementSibling)r.parentNode.insertBefore(r.nextElementSibling,r);
 }
 
-document.getElementById('addRowBtn').onclick = createAvartan;
+document.getElementById('addRowBtn').onclick = () => createAvartan();
+document.getElementById('addSectionBtn').onclick = createSection;
 createAvartan();
 updatePageBreaks();
 
