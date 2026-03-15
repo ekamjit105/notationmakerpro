@@ -126,25 +126,32 @@ body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; padding: 20px; 
 .swar.low::after { content: '•'; position: absolute; bottom: -16px; left: 50%; transform: translateX(-50%); font-size: 1.1rem; }
 
 /* CURVE LOGIC */
-.multiple-notes::after { 
-    content: ''; 
-    position: absolute; 
-    bottom: 2px; 
-    left: 10%; 
-    width: 80%; 
-    height: 10px; 
-    border-radius: 50%; 
-    box-shadow: 0 2.5px 0 0 #1e293b; 
+.multiple-notes::after {
+    content: '';
+    position: absolute;
+    bottom: 1px;
+    left: 10%;
+    width: 80%;
+    height: 10px;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: 0 2.5px 0 0 #1e293b;
+    z-index: 1;
 }
 
 .primary-btn { background: var(--accent); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
 .save-btn { background: var(--success); color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
 
 /* Punjabi Komal Underscore Logic */
-.swar.punjabi-komal {
+.swar.punjabi-komal,
+.note-text.punjabi-komal {
     text-decoration: underline;
     text-underline-offset: 4px;
     text-decoration-thickness: 2px;
+}
+
+.note-chip .remove-x {
+    text-decoration: none !important;
 }
 
 /* Adjust Punjabi Font Size if needed */
@@ -162,4 +169,15 @@ body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; padding: 20px; 
     }
     /* Ensure colors and underlines render in PDF */
     * { -webkit-print-color-adjust: exact; }
+}
+
+/* PDF page break handling */
+.avartan-container {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.avartan-container.page-break-row {
+    page-break-after: always;
+    break-after: page;
 }

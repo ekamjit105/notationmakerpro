@@ -11,6 +11,10 @@
         <header>
             <div class="header-main">
                 <h1>Notation Writer</h1>
+                
+            </div>
+
+            <div class="raag-editor">
                 <div class="global-controls">
                     <label>Taal: 
                         <select id="taalSelect">
@@ -19,18 +23,17 @@
                             <option value="7">Rupak (7)</option>
                         </select>
                     </label>
-                    <button id="langToggle" class="primary-btn">Switch to Punjabi</button>
                     <button id="addRowBtn" class="primary-btn">+ Add Avartan</button>
-                    <button id="printBtn" class="primary-btn" style="background: #6366f1;">Download PDF</button>
                 </div>
-            </div>
 
-            <div class="raag-editor">
                 <div class="editor-row">
                     <label>Base Raag: <select id="raagSelect"></select></label>
-                    <button id="saveRaagBtn" class="save-btn">Save Raag Changes</button>
+                    <div class="lang-choice">
+                        <label><input type="radio" name="baseLang" id="langEn" value="en" checked> English</label>
+                        <label><input type="radio" name="baseLang" id="langPa" value="pa"> Gurmukhi</label>
+                    </div>
+                    <button id="printBtn" class="primary-btn" style="background: #6366f1;">Download PDF</button>
                 </div>
-                
                 <div class="notes-management">
                     <div class="note-section">
                         <span>Active Notes:</span>
