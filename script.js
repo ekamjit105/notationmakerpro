@@ -47,7 +47,8 @@ let currentLanguage = 'en'; // 'en' or 'pa'
 const raagSelect = document.getElementById('raagSelect');
 const activeNotesList = document.getElementById('activeNotesList');
 const disabledNotesList = document.getElementById('disabledNotesList');
-const langToggle = document.getElementById('langToggle');
+const langEnRadio = document.getElementById('langEn');
+const langPaRadio = document.getElementById('langPa');
 
 // Initialize Raag Menu
 Object.keys(RAAG_DATABASE).forEach(r => {
@@ -77,10 +78,11 @@ function renderEditor() {
         
         const display = getNoteDisplay(note);
         
-        // ADDED: Apply the komal class to chips so they show underlined in Punjabi mode
+        // Apply class to chip and note text for Punjabi komal styling
         chip.className = `note-chip ${isEnabled ? 'active-chip' : 'disabled-chip'} ${display.isPunjabiKomal ? 'punjabi-komal' : ''}`;
         
-        chip.innerHTML = `${display.text} ${isEnabled ? '<span class="remove-x">✕</span>' : ''}`;
+        const noteTextClass = display.isPunjabiKomal ? 'note-text punjabi-komal' : 'note-text';
+        chip.innerHTML = `<span class="${noteTextClass}">${display.text}</span> ${isEnabled ? '<span class="remove-x">✕</span>' : ''}`;
         
         chip.onclick = () => {
             if (isEnabled) currentRaagNotes = currentRaagNotes.filter(n => n !== note);
@@ -93,23 +95,32 @@ function renderEditor() {
 }
 
 // Global Language Toggle Logic
-if (langToggle) {
-    langToggle.onclick = () => {
-        currentLanguage = currentLanguage === 'en' ? 'pa' : 'en';
-        langToggle.innerText = currentLanguage === 'en' ? 'Switch to Punjabi' : 'Switch to English';
-        
-        // Update Editor UI
-        renderEditor();
-        
-        // Update all swars already placed in the sheet
-        document.querySelectorAll('.swar').forEach(swar => {
-            const raw = swar.dataset.raw;
-            const display = getNoteDisplay(raw);
-            swar.innerText = display.text;
-            if (display.isPunjabiKomal) swar.classList.add('punjabi-komal');
-            else swar.classList.remove('punjabi-komal');
-        });
-    };
+function setBaseLanguage(lang) {
+    currentLanguage = lang;
+
+    // Update Editor UI
+    renderEditor();
+
+    // Update all swars already placed in the sheet
+    document.querySelectorAll('.swar').forEach(swar => {
+        const raw = swar.dataset.raw;
+        const display = getNoteDisplay(raw);
+        swar.innerText = display.text;
+        if (display.isPunjabiKomal) swar.classList.add('punjabi-komal');
+        else swar.classList.remove('punjabi-komal');
+    });
+}
+
+if (langEnRadio) {
+    langEnRadio.addEventListener('change', () => {
+        if (langEnRadio.checked) setBaseLanguage('en');
+    });
+}
+
+if (langPaRadio) {
+    langPaRadio.addEventListener('change', () => {
+        if (langPaRadio.checked) setBaseLanguage('pa');
+    });
 }
 
 raagSelect.addEventListener('change', () => {
@@ -121,13 +132,13 @@ raagSelect.addEventListener('change', () => {
 currentRaagNotes = [...RAAG_DATABASE[Object.keys(RAAG_DATABASE)[0]]];
 renderEditor();
 
-function createAvartan() {
+function createAvartan(parentContainer) {
     const beats = parseInt(document.getElementById('taalSelect').value);
     const container = document.createElement('div');
     container.className = 'avartan-container';
-    
+
     const gridStyle = `grid-template-columns: repeat(${beats}, 1fr)`;
-    
+
     container.innerHTML = `
         <div class="side-controls">
             <button onclick="moveRow(this,-1)">↑</button>
@@ -146,7 +157,45 @@ function createAvartan() {
         cell.addEventListener('keydown', handleKey);
         grid.appendChild(cell);
     }
-    document.getElementById('notationSheet').appendChild(container);
+
+    const isElement = parentContainer instanceof HTMLElement;
+    const target = isElement ? parentContainer : document.getElementById('notationSheet');
+    target.appendChild(container);
+    updatePageBreaks();
+    return container;
+}
+
+function updatePageBreaks() {
+    const rows = document.querySelectorAll('.avartan-container');
+    rows.forEach((row, index) => {
+        row.classList.remove('page-break-row');
+        if ((index + 1) % 4 === 0 && index !== rows.length - 1) {
+            row.classList.add('page-break-row');
+        }
+    });
+}
+
+function createSection() {
+    const sectionWrapper = document.createElement('div');
+    sectionWrapper.className = 'section-wrapper';
+    sectionWrapper.innerHTML = `
+        <div class="section-separator">
+            <input type="text" class="section-heading" placeholder="Section Heading" />
+            <button class="section-remove" title="Remove Section">✕</button>
+            <hr />
+        </div>
+    `;
+
+    const notationSheet = document.getElementById('notationSheet');
+    notationSheet.appendChild(sectionWrapper);
+
+    const avartanElem = createAvartan(sectionWrapper);
+
+    sectionWrapper.querySelector('.section-remove').addEventListener('click', () => {
+        sectionWrapper.remove();
+        avartanElem.remove();
+        updatePageBreaks();
+    });
 }
 
 function handleKey(e) {
@@ -232,30 +281,50 @@ function moveRow(b,d){
     else if(d===1&&r.nextElementSibling)r.parentNode.insertBefore(r.nextElementSibling,r);
 }
 
-document.getElementById('addRowBtn').onclick = createAvartan;
-document.getElementById('saveRaagBtn').onclick = () => alert("Raag modified successfully!");
+document.getElementById('addRowBtn').onclick = () => createAvartan();
+document.getElementById('addSectionBtn').onclick = createSection;
 createAvartan();
+updatePageBreaks();
 
 // ... (Keep all existing code from top until the end of createAvartan) ...
 
 function exportToPDF() {
-    const element = document.getElementById('appContainer'); // The main wrapper
+    const element = document.getElementById('appContainer') || document.querySelector('.app-container'); // The main wrapper
+    if (!element) {
+        alert('Unable to find notation section to export.');
+        return;
+    }
     const raagName = document.getElementById('raagSelect').value;
-    const taalName = document.getElementById('taalSelect').options[document.getElementById('taalSelect').selectedIndex].text;
-    
-    // 1. Temporarily hide buttons for the capture
-    const buttons = document.querySelectorAll('.side-controls, .raag-editor, .global-controls, button');
+    const taalValue = document.getElementById('taalSelect').value;
+    const taalText = document.getElementById('taalSelect').options[document.getElementById('taalSelect').selectedIndex].text;
+    const activeNotes = currentRaagNotes.map(n => getNoteDisplay(n).text).join(' ');
+
+    // Hide main app header and raag editor/docs, keep only notation content + metadata
+    const headerMain = document.querySelector('.header-main');
+    const raagEditor = document.querySelector('.raag-editor');
+    const docsSection = document.querySelector('.docs');
+    const headerMainDisplayBackup = headerMain ? headerMain.style.display : null;
+    const raagEditorDisplayBackup = raagEditor ? raagEditor.style.display : null;
+    const docsDisplayBackup = docsSection ? docsSection.style.display : null;
+    if (headerMain) headerMain.style.display = 'none';
+    if (raagEditor) raagEditor.style.display = 'none';
+    if (docsSection) docsSection.style.display = 'none';
+
+    // 1. Temporarily hide buttons and extra controls for capture
+    const buttons = document.querySelectorAll('.side-controls, .global-controls, button');
     buttons.forEach(btn => btn.style.visibility = 'hidden');
 
-    // 2. Create a clean header for the PDF
+    // 2. Create a clean header for the PDF (tight spacing)
     const header = document.createElement('div');
     header.id = 'pdf-header';
     header.innerHTML = `
-        <h1 style="text-align:center; color:#1e293b; margin-bottom:5px;">${raagName}</h1>
-        <p style="text-align:center; color:#64748b; margin-bottom:20px;">
-            <b>Taal:</b> ${taalName} | <b>Language:</b> ${currentLanguage === 'pa' ? 'Punjabi' : 'English'}
+        <h1 style="text-align:center; color:#1e293b; margin:0; padding:0;">${raagName}</h1>
+        <p style="text-align:center; color:#64748b; margin:2px 0 2px 0;">
+            <b>Taal:</b> ${taalText} (${taalValue} beats) | <b>Language:</b> ${currentLanguage === 'pa' ? 'Punjabi' : 'English'}
         </p>
-        <hr style="border:0; border-top:1px solid #e2e8f0; margin-bottom:30px;">
+        <p style="text-align:center; color:#64748b; margin:2px 0 4px 0;">
+            <b>Active Notes:</b> ${activeNotes}
+        </p>
     `;
     element.prepend(header);
 
@@ -270,8 +339,11 @@ function exportToPDF() {
 
     // 4. Generate PDF
     html2pdf().set(opt).from(element).save().then(() => {
-        // 5. Cleanup: Restore buttons and remove temporary header
+        // 5. Cleanup: Restore buttons + hidden sections, and remove temporary header
         buttons.forEach(btn => btn.style.visibility = 'visible');
+        if (headerMain) headerMain.style.display = headerMainDisplayBackup || '';
+        if (raagEditor) raagEditor.style.display = raagEditorDisplayBackup || '';
+        if (docsSection) docsSection.style.display = docsDisplayBackup || '';
         header.remove();
     });
 }
