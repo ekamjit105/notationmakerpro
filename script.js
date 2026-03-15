@@ -239,10 +239,16 @@ createAvartan();
 // ... (Keep all existing code from top until the end of createAvartan) ...
 
 function exportToPDF() {
-    const element = document.getElementById('appContainer'); // The main wrapper
+    const element = document.getElementById('appContainer') || document.querySelector('.app-container'); // The main wrapper
+    if (!element) {
+        alert('Unable to find notation section to export.');
+        return;
+    }
     const raagName = document.getElementById('raagSelect').value;
-    const taalName = document.getElementById('taalSelect').options[document.getElementById('taalSelect').selectedIndex].text;
-    
+    const taalValue = document.getElementById('taalSelect').value;
+    const taalText = document.getElementById('taalSelect').options[document.getElementById('taalSelect').selectedIndex].text;
+    const activeNotes = currentRaagNotes.map(n => getNoteDisplay(n).text).join(' ');
+
     // 1. Temporarily hide buttons for the capture
     const buttons = document.querySelectorAll('.side-controls, .raag-editor, .global-controls, button');
     buttons.forEach(btn => btn.style.visibility = 'hidden');
@@ -252,8 +258,11 @@ function exportToPDF() {
     header.id = 'pdf-header';
     header.innerHTML = `
         <h1 style="text-align:center; color:#1e293b; margin-bottom:5px;">${raagName}</h1>
+        <p style="text-align:center; color:#64748b; margin-bottom:5px;">
+            <b>Taal:</b> ${taalText} (${taalValue} beats) | <b>Language:</b> ${currentLanguage === 'pa' ? 'Punjabi' : 'English'}
+        </p>
         <p style="text-align:center; color:#64748b; margin-bottom:20px;">
-            <b>Taal:</b> ${taalName} | <b>Language:</b> ${currentLanguage === 'pa' ? 'Punjabi' : 'English'}
+            <b>Active Notes:</b> ${activeNotes}
         </p>
         <hr style="border:0; border-top:1px solid #e2e8f0; margin-bottom:30px;">
     `;

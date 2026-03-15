@@ -53,8 +53,11 @@ body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; padding: 20px; 
 }
 
 .side-controls button { 
-    width: 32px; height: 32px; cursor: pointer; 
+    width: 24px; height: 24px; cursor: pointer; 
     border: 1px solid #cbd5e1; background: white; border-radius: 4px; 
+    font-size: 0.75rem; 
+    line-height: 1; 
+    padding: 0;
 }
 
 .avartan-grid { 
@@ -70,7 +73,7 @@ body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; padding: 20px; 
 
 .beat-cell { 
     background: #fff; 
-    height: 110px; 
+    height: 77px; /* reduced by ~30% from 110px */
     outline: none; 
     display: flex; 
     flex-direction: column; 
@@ -94,6 +97,7 @@ body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; padding: 20px; 
     width: 100%; 
     height: 75%; 
     position: relative; 
+    transform: translateY(-8px); /* move swar slightly up */
 }
 
 .multiple-notes.swar-container { gap: 2px; }
