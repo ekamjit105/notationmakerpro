@@ -150,8 +150,32 @@ function createAvartan() {
 }
 
 function handleKey(e) {
-    if (e.key === 'Tab' || e.key === 'Alt') return;
-    const container = e.currentTarget.querySelector('.swar-container');
+    const cell = e.currentTarget;
+
+    if (e.key === 'Alt') return;
+
+    if (e.key === 'Tab') {
+        e.preventDefault();
+        const grid = cell.closest('.avartan-grid');
+        if (!grid) return;
+
+        const beatCells = Array.from(grid.children).filter(ch => ch.classList.contains('beat-cell'));
+        const idx = beatCells.indexOf(cell);
+
+        if (idx === beatCells.length - 1) {
+            createAvartan();
+            const newAvartan = document.getElementById('notationSheet').lastElementChild;
+            const firstNewCell = newAvartan?.querySelector('.beat-cell');
+            if (firstNewCell) firstNewCell.focus();
+        } else if (idx >= 0) {
+            const nextCell = beatCells[idx + 1];
+            if (nextCell) nextCell.focus();
+        }
+
+        return;
+    }
+
+    const container = cell.querySelector('.swar-container');
     
     if (e.key === 'Backspace') {
         e.preventDefault();
