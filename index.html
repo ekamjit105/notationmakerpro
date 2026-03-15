@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Notation Writer - Gurbani Edition</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="header-main">
+                <h1>Notation Writer</h1>
+                <div class="global-controls">
+                    <label>Taal: 
+                        <select id="taalSelect">
+                            <option value="16">Teental (16)</option>
+                            <option value="12">Ektaal (12)</option>
+                            <option value="7">Rupak (7)</option>
+                        </select>
+                    </label>
+                    <button id="langToggle" class="primary-btn">Switch to Punjabi</button>
+                    <button id="addRowBtn" class="primary-btn">+ Add Avartan</button>
+                    <button id="printBtn" class="primary-btn" style="background: #6366f1;">Download PDF</button>
+                </div>
+            </div>
+
+            <div class="raag-editor">
+                <div class="editor-row">
+                    <label>Base Raag: <select id="raagSelect"></select></label>
+                    <button id="saveRaagBtn" class="save-btn">Save Raag Changes</button>
+                </div>
+                
+                <div class="notes-management">
+                    <div class="note-section">
+                        <span>Active Notes:</span>
+                        <div id="activeNotesList" class="note-bins"></div>
+                    </div>
+                    <div class="note-section">
+                        <span>Disabled Notes:</span>
+                        <div id="disabledNotesList" class="note-bins"></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main id="notationSheet"></main>
+
+        <section class="docs">
+            <div class="shortcut-grid">
+                <span><strong>S, R, G...</strong>: Type Notes</span>
+                <span><strong>Shift</strong>: High Octave | <strong>Alt</strong>: Low Octave</span>
+                <span><strong>Double Tap</strong>: Toggle variation (if only one note in beat)</span>
+                <span><strong>Space</strong>: Lock current note (to allow d and D in same beat)</span>
+            </div>
+        </section>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
